@@ -79,7 +79,7 @@ const dots = document.getElementById('dots');
 let cur = 0, timer;
 dots.innerHTML = slides.map((_, i) => `<button aria-label="배너 ${i + 1}"></button>`).join('');
 // 자동 넘김은 켜진 점이 다 차오르면(fill 애니메이션 끝) 넘어간다 → 마우스를 올려 멈추면 점도 같이 멈춘다
-function auto() { clearInterval(timer); if (calm) timer = setInterval(() => go(cur + 1), 5500); }
+function auto() { clearInterval(timer); if (calm) timer = setInterval(() => go(cur + 1), 3000); }
 dots.addEventListener('animationend', (e) => { if (e.animationName === 'fill') go(cur + 1); });
 function go(n) {
   const len = slides.length;
@@ -299,4 +299,49 @@ if (!calm) document.querySelectorAll('.camp-card.has-img').forEach((c) => {
     c.style.setProperty('--syn', ((e.clientY - r.top) / r.height - .5).toFixed(3));
   });
   c.addEventListener('pointerleave', () => { c.style.removeProperty('--sxn'); c.style.removeProperty('--syn'); });
+});
+// ───────── 사이드 메뉴 ─────────
+// [아이콘, 이름, 꼬리표, 펼침 하위 항목(예시), 주소]  아이콘이 '글자:…' 면 글자를 아이콘 자리에 쓴다.
+const MENU = [
+  [
+    ['ball', '스포츠', '', ['축구', '농구', '야구', '배구']],
+    ['esport', 'e스포츠', 'new'],
+    ['field', '프리매치', 'premium', ['국내 리그', '해외 리그']],
+    ['timer', '인플레이'],
+    ['cards', '카지노', '', null, '#', true],
+    ['chip', 'TITI홀덤', 'holdem'],
+    ['slot', '슬롯'],
+    ['mini', '미니게임', 'hot', ['파워볼', '사다리', '달팽이']],
+    ['token', '토큰게임', '', ['하이로우', '룰렛', '바카라']],
+    ['글자:bet 365', 'bet365', '', ['가상 축구', '개 경주']],
+  ],
+  [
+    ['result', '경기결과', '', ['스포츠', '미니게임']],
+    ['receipt', '베팅내역', '', ['스포츠', '카지노', '미니게임']],
+  ],
+  [
+    ['medal', '명예의전당'],
+    ['trophy', '우승팀 베팅', 'new'],
+    ['quest', '보물찾기 이벤트', 'event'],
+    ['lotto', 'LOTTO 이벤트', 'event'],
+    ['balloon', '이벤트 받기', 'event'],
+    ['gift', '이벤트', 'event'],
+    ['chat', '회원게시판'],
+    ['mega', '공지&규정', '', null, '#notice'],
+  ],
+];
+const BDG = { new: 'NEW', premium: 'PREMIUM', holdem: 'HOLDEM', hot: 'HOT', event: 'EVENT' };
+const gnb = document.getElementById('gnb');
+gnb.innerHTML = MENU.map((group) => `<ul class="mgroup">${group.map(([ico, name, bdg, sub, href, on]) => {
+  const icon = ico.startsWith('글자:') ? `<span class="txt-ico">${ico.slice(3).replace(' ', '<br>')}</span>` : `<span class="ico" data-i="${ico}"></span>`;
+  const inner = `${icon}<b>${name}</b>${bdg ? `<em class="bdg ${bdg}">${BDG[bdg]}</em>` : ''}`;
+  return sub
+    ? `<li class="has-sub"><button class="mi" aria-expanded="false">${inner}<i class="chev"></i></button><div class="sub"><div>${sub.map((s, k) => `<a href="#" style="--k:${k}">${s}</a>`).join('')}</div></div></li>`
+    : `<li><a class="mi${on ? ' is-on' : ''}" href="${href || '#'}">${inner}</a></li>`;
+}).join('')}</ul>`).join('');
+gnb.addEventListener('click', (e) => {   // 펼침: 한 번에 하나만
+  const b = e.target.closest('.has-sub > .mi'); if (!b) return;
+  const li = b.parentElement, open = !li.classList.contains('is-open');
+  gnb.querySelectorAll('.has-sub.is-open').forEach((x) => { x.classList.remove('is-open'); x.firstElementChild.setAttribute('aria-expanded', false); });
+  li.classList.toggle('is-open', open); b.setAttribute('aria-expanded', open);
 });

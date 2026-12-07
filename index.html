@@ -33,31 +33,8 @@
       <a class="promo-tile has-img" href="#" style="--img:url('img/promo-b.png');--ar:696/257" aria-label="이벤트"><small>슈퍼</small><strong>이벤트</strong></a>
     </div>
 
-    <nav>
-      <p class="side-label">카지노 바로가기</p>
-      <ul class="menu">
-        <li><a href="#"><span class="ico" data-i="grid"></span>전체 게임</a></li>
-        <li><a href="#"><span class="ico" data-i="live"></span>라이브 카지노</a></li>
-        <li><a href="#"><span class="ico" data-i="wheel"></span>룰렛</a></li>
-        <li><a href="#"><span class="ico" data-i="slot"></span>슬롯</a></li>
-        <li><a href="#"><span class="ico" data-i="star"></span>게임사</a></li>
-      </ul>
-
-      <p class="side-label">인기</p>
-      <ul class="menu">
-        <li><a href="#"><span class="dot img" style="--img:url('img/01_bac_bo.png')"></span>박보</a></li>
-        <li><a href="#"><span class="dot img" style="--img:url('img/04_aviator.png')"></span>에비에이터</a></li>
-        <li><a href="#"><span class="dot img" style="--img:url('img/08_tigre_sortudo.png')"></span>럭키 타이거</a></li>
-        <li><a href="#"><span class="dot img" style="--img:url('img/07_fortune_dragon.png')"></span>포춘 드래곤</a></li>
-        <li><a href="#"><span class="dot img" style="--img:url('img/02_gates_of_olympus.png')"></span>올림푸스</a></li>
-      </ul>
-
-      <p class="side-label">도움이 필요하세요?</p>
-      <ul class="menu">
-        <li><a href="#"><span class="ico" data-i="chat"></span>실시간 고객센터</a></li>
-        <li><a href="#notice"><span class="ico" data-i="note"></span>공지사항<em class="menu-new">N</em></a></li>
-      </ul>
-    </nav>
+    <!-- 메뉴 항목은 app.js 의 MENU 에서 고친다 -->
+    <nav class="gnb" id="gnb" aria-label="메뉴"></nav>
   </aside>
   <div class="scrim" id="scrim"></div>
 
@@ -80,6 +57,7 @@
     <!-- 메인 배너: 가운데 한 장 + 양옆 살짝 보이는 구조 -->
     <section class="hero" aria-label="이벤트 배너">
       <div class="slides" id="slides">
+        <article class="slide" data-img="img/hero-main.png" data-pos="50% 34%" aria-label="매일 출석 — 출석하고 혜택받기"></article>
         <article class="slide" data-img="img/00_crash_hero_banner.png" data-pos="35% 50%">
           <div class="slide-copy">
             <p class="kicker">한도 걱정 없이, 바로바로 받는</p>
