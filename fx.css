@@ -248,3 +248,35 @@ nav > .menu:nth-child(6) li { animation-delay: calc(.68s + var(--k, 0) * .04s); 
   .modal-art { height: 190px; } .modal-form { padding: 24px 20px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .aurora i, .modal-box::before { animation: none !important; } }
+
+/* ── 좌측 상단 타일: 그림 적용(has-img 를 빼면 글자 디자인으로 돌아간다) ── */
+.promo-tile.has-img { height: auto; aspect-ratio: var(--ar); padding: 0; border: 0; border-radius: 7px; background: #04102e; box-shadow: 0 0 0 1px rgba(111,157,255,.35), 0 4px 14px rgba(8,30,120,.45); }
+.promo-tile.has-img > * { display: none; }
+.promo-tile.has-img::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; left: 0; top: 0; transform: none; background: var(--img) center / 100% 100% no-repeat; transition: transform .5s var(--ease), filter .3s; }
+.promo-tile.has-img:hover { transform: translateY(-2px) scale(1.035); box-shadow: 0 0 0 1px var(--blue-300), 0 8px 22px rgba(31,91,255,.6); }
+.promo-tile.has-img:hover::before { transform: scale(1.06); filter: brightness(1.15) saturate(1.1); }
+.promo-tile.has-img:active { transform: scale(.98); }
+/* ── 맨 아래 띠: 그림 적용(has-img 를 빼면 글자 디자인으로 돌아간다) ── */
+.band.has-img { padding: 0; aspect-ratio: 2120 / 742; background: #04102e; cursor: pointer; }
+.band.has-img > * { display: none; }
+.band.has-img::before { content: ""; position: absolute; inset: 0; background: var(--img) center / cover no-repeat;
+  transform: scale(1.05); translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -10px); transition: transform 1.4s var(--ease), translate .6s var(--ease), filter .4s; }
+.band.has-img:hover::before { transform: scale(1.09); filter: brightness(1.08) saturate(1.08); }
+.band.has-img::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -40%; width: 26%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.2), transparent); transform: skewX(-16deg); }
+.band.has-img.is-in::after { animation: sheen 1.6s var(--ease) .5s both; }
+.band.has-img:hover::after { animation: sheen 1.2s var(--ease) both; }
+.band.reveal.has-img { transform: translateY(22px) scale(.985); } .band.reveal.has-img.is-in { transform: none; }
+/* ── 진행 중인 이벤트: 그림 적용(has-img 를 빼면 글자 디자인으로 돌아간다) ── */
+.camp { gap: 10px; }
+.camp-card.has-img, .camp-card.big.has-img { min-height: 0; aspect-ratio: var(--ar); padding: 0; clip-path: none; border-radius: 12px; background: #050a1e; }
+.camp-card.has-img > * { display: none; }
+.camp-card.has-img::before { content: ""; position: absolute; inset: 0; background: var(--img) center / 100% 100% no-repeat;
+  translate: calc(var(--sxn, 0) * -10px) calc(var(--syn, 0) * -6px); transform: scale(1.02); transition: transform .9s var(--ease), translate .5s var(--ease), filter .35s; }
+.camp-card.has-img:hover { filter: none; transform: translateY(-5px); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 34px rgba(31,91,255,.45); }
+.camp-card.has-img:hover::before { transform: scale(1.07); filter: brightness(1.12) saturate(1.1); }
+.camp-card.has-img:active { transform: translateY(-1px) scale(.992); }
+.reveal .camp-card { opacity: 0; translate: 0 18px; transition: transform .3s var(--ease), filter .2s, box-shadow .3s, opacity .6s calc(var(--n, 0) * 90ms + .1s), translate .6s var(--ease) calc(var(--n, 0) * 90ms + .1s); }
+.reveal.is-in .camp-card { opacity: 1; translate: none; }
+.camp-card:nth-child(2) { --n: 1; } .camp-card:nth-child(3) { --n: 2; } .camp-card:nth-child(4) { --n: 3; }
+@media (prefers-reduced-motion: reduce) { .reveal .camp-card { opacity: 1; translate: none; } }

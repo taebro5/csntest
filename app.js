@@ -280,3 +280,23 @@ toTop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 
 // 주소 끝에 #login / #join 을 붙이면 창이 열린 채로 시작
 if (COPY[location.hash.slice(1)]) openModal(location.hash.slice(1));
+
+// 맨 아래 띠: 마우스를 따라 그림이 살짝 움직임
+const band = document.getElementById('band');
+if (band && !calm) {
+  band.addEventListener('pointermove', (e) => {
+    const r = band.getBoundingClientRect();
+    band.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+    band.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+  });
+  band.addEventListener('pointerleave', () => { band.style.removeProperty('--px'); band.style.removeProperty('--py'); });
+}
+// 이벤트 카드: 마우스를 따라 그림이 살짝 움직임
+if (!calm) document.querySelectorAll('.camp-card.has-img').forEach((c) => {
+  c.addEventListener('pointermove', (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--sxn', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+    c.style.setProperty('--syn', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+  });
+  c.addEventListener('pointerleave', () => { c.style.removeProperty('--sxn'); c.style.removeProperty('--syn'); });
+});
