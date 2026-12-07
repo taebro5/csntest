@@ -1,0 +1,43 @@
+/* 디자인 토큰 — dd 폴더 시안(일렉트릭 블루 + 짙은 남색)에서 뽑은 값 */
+:root {
+  /* 바탕 */
+  --bg:        #050a1e;   /* 페이지 바탕 */
+  --bg-deep:   #02040d;   /* 가장 어두운 곳(사이드바·창 뒤) */
+  --surface:   #0a1230;   /* 카드·입력칸 */
+  --surface-2: #101b44;   /* 떠 있는 카드·눌린 칩 */
+  --line:      rgba(74, 122, 255, .18);
+  --line-2:    rgba(74, 122, 255, .34);
+
+  /* 파랑 */
+  --blue-900:  #0a2fb8;
+  --blue-700:  #0f47d9;
+  --blue:      #1f5bff;   /* 대표색 */
+  --blue-400:  #3b7bff;
+  --blue-300:  #6f9dff;
+  --glow:      0 0 28px rgba(31, 91, 255, .55);
+
+  /* 글자 */
+  --text:      #ffffff;
+  --text-2:    #c9d4f2;
+  --muted:     #8b9bc7;
+
+  /* 그라데이션 */
+  --grad-band: linear-gradient(120deg, #0b3fd0 0%, #1f5bff 55%, #3f7dff 100%);
+  --grad-btn:  linear-gradient(180deg, #3b7bff 0%, #1a50e6 100%);
+  --grad-card: linear-gradient(160deg, #12235e 0%, #070d26 100%);
+
+  /* 글꼴 */
+  --f-display: "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;  /* 굵은 기울임 제목 */
+  --f-body:    "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+
+  /* 모서리 · 간격 */
+  --r-sm: 8px;
+  --r:    12px;
+  --r-lg: 20px;
+  --pill: 999px;
+  --gap:  16px;
+  --side: 232px;
+
+  /* 모서리를 비스듬히 자른 모양(배너·카드 공통) */
+  --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
