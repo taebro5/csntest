@@ -336,3 +336,98 @@ nav > .menu:nth-child(6) li { animation-delay: calc(.68s + var(--k, 0) * .04s); 
 .sub a:hover { color: #fff; padding-left: 21px; border-color: var(--blue-400); }
 /* 메뉴 펼침 칸: 로그인 창의 .sub(안내 문구) 여백이 섞이지 않게 */
 .gnb .sub { margin-top: 0; font-size: inherit; }
+
+/* ══════════ 성능 정리(맨 끝에 두어 위 규칙을 덮는다) ══════════ */
+/* 배너: 그림은 틀에 딱 맞게 고정(확대·축소·따라 움직임 없음). 넘어갈 때는 위치와 투명도만 바뀌어 GPU 로만 처리된다. */
+.slide { will-change: transform, opacity; backface-visibility: hidden; contain: layout paint style; transition: transform .6s cubic-bezier(.3,.7,.2,1), opacity .6s, visibility .6s; }
+.slide.is-on { box-shadow: 0 12px 30px rgba(8,30,120,.45); }
+.slide.has-img::after, .slide.has-img.is-on::after { animation: none; transform: none; translate: none; transition: none; background-position: var(--pos, center); }
+.slide.is-on::before { display: none; }
+.hero { animation: heroIn .6s var(--ease) .1s backwards; } @keyframes heroIn { from { opacity: 0; transform: translateY(10px); } }
+.dots { backdrop-filter: none; background: rgba(2,6,24,.62); }
+/* 뒤쪽 빛: 흐림 필터 대신 처음부터 번진 그라데이션을 쓰고, 위치만 움직인다 */
+.aurora i { filter: none; opacity: 1; will-change: transform; background: radial-gradient(closest-side, var(--c), transparent); }
+.aurora i:nth-child(1) { background: radial-gradient(closest-side, rgba(31,91,255,.2), transparent 85%); opacity: 1; width: 620px; height: 480px; }
+.aurora i:nth-child(2) { background: radial-gradient(closest-side, rgba(106,61,255,.12), transparent 85%); opacity: 1; width: 560px; height: 460px; }
+.aurora i:nth-child(3) { background: radial-gradient(closest-side, rgba(10,165,255,.08), transparent 85%); opacity: 1; width: 680px; height: 400px; }
+@keyframes float { to { transform: translate3d(60px, 40px, 0); } }
+/* 움직이는 것 위에 씌운 마스크는 매 프레임 다시 그리게 만든다 → 끝을 덮는 그라데이션으로 교체 */
+.cards, .tick-list { -webkit-mask-image: none; mask-image: none; }
+.tick-list { position: relative; }
+.tick-list::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 70px; z-index: 1; pointer-events: none; background: linear-gradient(90deg, transparent, var(--bg)); }
+.tick-track { will-change: transform; }
+.cards:hover .card:not(:hover) { filter: none; }
+.card, .card:hover { transition: transform .25s var(--ease), box-shadow .25s; }
+/* 창이 열릴 때 쓰던 흐림 효과 제거(큰 면적 흐림은 끊김의 원인) */
+@keyframes mPop { from { opacity: 0; transform: perspective(1200px) translateY(34px) rotateX(8deg) scale(.93); } }
+@keyframes mRise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes artIn { from { transform: scale(1.12); opacity: .2; } }
+@keyframes mFade { from { opacity: 0; } }
+@keyframes inZoom { from { opacity: 0; transform: scale(.98); } }
+.modal { backdrop-filter: blur(8px); }
+/* 창이 열려 있는 동안에는 뒤에서 도는 것들을 멈춘다(배너 자동 넘김 포함) */
+body:has(.modal:not([hidden])) :is(.tick-track, .aurora i, .dots button.is-on::after, .nb-tag .ico) { animation-play-state: paused; }
+/* 화면 밖 구역은 그리지 않는다 */
+#vHome > .body > .row, .stats, .band, .foot { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+/* 맨 아래 띠: 그림은 틀에 맞게 고정(확대·따라 움직임 없음). 올렸을 때는 밝기와 빛 훑기만 남긴다. */
+.band.has-img::before, .band.has-img:hover::before { transform: none; translate: none; transition: filter .4s; }
+.band.reveal.has-img { transform: translateY(22px); }
+/* ══════════ 첫 화면 팝업(그림 3장 나란히 · 닫기 · 24시간 동안 보지 않기) ══════════ */
+.pops { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px; background: rgba(2,4,13,.6); animation: mFade .35s ease both; }
+.pops.is-closing { animation: mFadeOut .25s ease both; }
+.pops-row { display: flex; gap: 14px; align-items: flex-start; max-width: 100%; }
+.pop { position: relative; flex: none; width: 236px; border-radius: 14px; overflow: hidden; background: #060b22; border: 1px solid rgba(111,157,255,.3);
+  box-shadow: 0 30px 70px rgba(0,0,0,.65), 0 0 40px rgba(31,91,255,.3); animation: popIn .6s var(--ease) backwards; animation-delay: calc(var(--n, 0) * 90ms + .1s);
+  transition: transform .3s var(--ease), opacity .3s, box-shadow .3s; }
+@keyframes popIn { from { opacity: 0; transform: translateY(26px) scale(.94); } }
+.pop:hover { transform: translateY(-5px); box-shadow: 0 36px 80px rgba(0,0,0,.7), 0 0 54px rgba(31,91,255,.5); }
+.pop.is-out { opacity: 0; transform: translateY(14px) scale(.95); pointer-events: none; }
+.pop-img { display: block; width: 100%; aspect-ratio: 536 / 921; background: var(--img) center / 100% 100% no-repeat; }
+/* 그림 안에 그려진 X 와 아래 버튼 위에 투명한 누름 영역을 올린다 */
+.pop-x, .pop-go { position: absolute; border-radius: 30px; }
+.pop-x { top: 1.5%; right: 2%; width: 13%; aspect-ratio: 1; border-radius: 50%; }
+.pop-go { left: 13%; right: 13%; top: 85.5%; height: 10%; transition: box-shadow .25s, background .25s; }
+.pop-x:hover, .pop-go:hover { background: rgba(255,255,255,.12); box-shadow: 0 0 22px rgba(111,157,255,.7); }
+.pop-bar { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid var(--line); background: #040817; }
+.pop-bar button { height: 34px; padding: 0 12px; font-size: 10.5px; font-weight: 600; color: var(--muted); transition: color .18s, background .18s; }
+.pop-bar button:first-child { display: flex; align-items: center; gap: 7px; text-align: left; }
+.pop-bar button:first-child i { width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid var(--line-2); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+.pop-bar button:first-child:hover i { background: var(--blue); border-color: var(--blue); }
+.pop-bar button:first-child:hover i::after { content: ""; width: 6px; height: 3px; margin-top: -1px; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(-45deg); }
+.pop-bar button:last-child { border-left: 1px solid var(--line); color: var(--text-2); font-weight: 700; }
+.pop-bar button:hover { color: #fff; background: rgba(31,91,255,.18); }
+.pop-again { margin-left: 16px; color: inherit; font: inherit; transition: color .2s; } .pop-again:hover { color: #fff; }
+body:has(.pops) :is(.tick-track, .aurora i, .dots button.is-on::after, .nb-tag .ico) { animation-play-state: paused; }
+@media (max-width: 900px) {
+  .pops { padding: 16px 0; } .pops-row { overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 9vw; gap: 10px; scrollbar-width: none; }
+  .pop { width: 82vw; max-width: 300px; scroll-snap-align: center; }
+}
+/* ══════════ 접속 모션(약 1.5초) ══════════ */
+.intro-screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(60% 50% at 50% 46%, rgba(31,91,255,.34), transparent 70%), #02040d;
+  animation: introOut .45s cubic-bezier(.6,0,.3,1) 1.45s forwards; }
+@keyframes introOut { to { opacity: 0; visibility: hidden; transform: scale(1.06); } }
+.intro-logo { display: flex; align-items: center; gap: 16px; animation: introZoom .45s cubic-bezier(.6,0,.3,1) 1.45s forwards; }
+@keyframes introZoom { to { transform: scale(1.18); } }
+.intro-mark { position: relative; width: 66px; height: 66px; display: grid; place-items: center; background: var(--blue);
+  clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%); animation: introMark .7s cubic-bezier(.2,1.4,.3,1) both; }
+@keyframes introMark { from { opacity: 0; transform: scale(.3) rotate(-28deg); } 60% { opacity: 1; } }
+.intro-mark b { font: 800 38px/1 var(--f-display); margin-left: 8px; letter-spacing: -.04em; }
+.intro-mark i { position: absolute; left: 14px; top: 16px; width: 5px; height: 34px; background: #fff; transform: skewX(-10deg); transform-origin: bottom; animation: introBar .4s var(--ease) .35s backwards; }
+@keyframes introBar { from { transform: skewX(-10deg) scaleY(0); } }
+.intro-mark::after { content: ""; position: absolute; top: 0; bottom: 0; left: -80%; width: 50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-18deg); animation: introShine .7s var(--ease) .65s both; }
+@keyframes introShine { to { left: 150%; } }
+.intro-word { display: flex; font: 800 46px/1 var(--f-display); letter-spacing: -.03em; color: var(--blue-400); text-shadow: 0 0 34px rgba(31,91,255,.7); }
+.intro-word em { font-style: normal; display: inline-block; animation: introLetter .5s cubic-bezier(.2,1.2,.3,1) backwards; }
+.intro-word em:nth-child(1) { animation-delay: .28s; } .intro-word em:nth-child(2) { animation-delay: .34s; } .intro-word em:nth-child(3) { animation-delay: .4s; }
+.intro-word em:nth-child(4) { animation-delay: .46s; } .intro-word em:nth-child(5) { animation-delay: .52s; } .intro-word em:nth-child(6) { animation-delay: .58s; }
+@keyframes introLetter { from { opacity: 0; transform: translateY(24px) scale(.8); } }
+.intro-sub { font-size: 12px; font-weight: 600; color: var(--text-2); padding-left: .9em; animation: introSub .7s var(--ease) .7s backwards; letter-spacing: .9em; }
+@keyframes introSub { from { opacity: 0; letter-spacing: 1.8em; } }
+.intro-bar { width: 150px; height: 2px; margin-top: 8px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; animation: mFade .3s .2s backwards; }
+.intro-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), #9dbdff); box-shadow: var(--glow); transform-origin: left; animation: introFill 1.15s cubic-bezier(.5,0,.2,1) .25s both; }
+@keyframes introFill { from { transform: scaleX(0); } }
+/* 접속 모션이 끝날 때까지 뒤 화면의 등장 모션은 대기 */
+html.intro :is(.side-top, .top, .side-promo > *, .mgroup, .hero, .pg-head, .is-pop, .modal, .modal *, .modal *::before, .modal *::after, .dots button.is-on::after) { animation-play-state: paused; }
+@media (max-width: 600px) { .intro-mark { width: 50px; height: 50px; } .intro-mark b { font-size: 29px; margin-left: 6px; } .intro-mark i { left: 10px; top: 12px; width: 4px; height: 26px; } .intro-word { font-size: 34px; } .intro-logo { gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .intro-screen { display: none; } }

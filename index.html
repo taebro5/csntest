@@ -12,8 +12,26 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="sync.css">
 <link rel="stylesheet" href="fx.css">
+<link rel="stylesheet" href="pages.css">
+<script>
+/* 접속 모션(1.5초) 동안에는 뒤 화면의 등장 모션을 멈춰 두었다가, 로고 화면이 걷히는 순간 시작한다 */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('intro');
+  setTimeout(function () { document.documentElement.classList.remove('intro'); }, 1450);
+}
+</script>
 </head>
 <body>
+
+<!-- ───────── 접속 모션: 로고가 뜨고 → 글자가 차례로 → 선이 차오른 뒤 화면이 열린다 ───────── -->
+<div class="intro-screen" id="introScreen" aria-hidden="true">
+  <div class="intro-logo">
+    <span class="intro-mark"><i></i><b>H</b></span>
+    <span class="intro-word"><em>H</em><em>U</em><em>N</em><em>T</em><em>E</em><em>R</em></span>
+  </div>
+  <span class="intro-sub">CASINO</span>
+  <span class="intro-bar"><i></i></span>
+</div>
 
 <div class="app">
 
@@ -54,11 +72,12 @@
       </div>
     </header>
 
+    <div class="view" id="vHome">
     <!-- 메인 배너: 가운데 한 장 + 양옆 살짝 보이는 구조 -->
     <section class="hero" aria-label="이벤트 배너">
       <div class="slides" id="slides">
-        <article class="slide" data-img="img/hero-main.png" data-pos="50% 34%" aria-label="매일 출석 — 출석하고 혜택받기"></article>
-        <article class="slide" data-img="img/00_crash_hero_banner.png" data-pos="35% 50%">
+        <article class="slide" data-img="img/hero-main.jpg" data-pos="50% 34%" aria-label="매일 출석 — 출석하고 혜택받기"></article>
+        <article class="slide" data-img="img/00_crash_hero_banner.jpg" data-pos="35% 50%">
           <div class="slide-copy">
             <p class="kicker">한도 걱정 없이, 바로바로 받는</p>
             <h1 class="display"><span>출금무제한</span></h1>
@@ -67,7 +86,7 @@
           </div>
           <div class="slide-art" aria-hidden="true"><b></b><span>H</span></div>
         </article>
-        <article class="slide" data-img="img/18_crash_hero_alternate.png" data-pos="50% 46%">
+        <article class="slide" data-img="img/18_crash_hero_alternate.jpg" data-pos="50% 46%">
           <div class="slide-copy">
             <p class="kicker">실시간 딜러와 한 테이블에서</p>
             <h1 class="display"><span>라이브카지노</span></h1>
@@ -76,7 +95,7 @@
           </div>
           <div class="slide-art" aria-hidden="true"><b></b><span>24</span></div>
         </article>
-        <article class="slide" data-img="img/slide.png" data-pos="50% 46%">
+        <article class="slide" data-img="img/slide.jpg" data-pos="50% 46%">
           <div class="slide-copy">
             <p class="kicker">매주 월요일 자동 지급</p>
             <h1 class="display"><span>25% 캐시백</span></h1>
@@ -164,14 +183,14 @@
         <div class="rule"></div>
         <p class="eyebrow">진행 중인 이벤트</p>
         <div class="camp">
-          <a class="camp-card big has-img" href="#" style="--img:url('img/camp-big.png');--ar:2118/424" aria-label="첫충 보너스 받으러 가기">
+          <a class="camp-card big has-img" href="#" style="--img:url('img/camp-big.jpg');--ar:2118/424" aria-label="첫충 보너스 받으러 가기">
             <p class="kicker">첫 충전 회원 한정</p>
             <h3 class="display"><span>첫충</span><span class="blue">보너스</span></h3>
             <span class="cta sm">받으러 가기<i></i></span>
           </a>
-          <a class="camp-card has-img" href="#" style="--img:url('img/camp-1.png');--ar:686/256" aria-label="매일 출석"><h3 class="display sm"><span>매일</span><span class="blue">출석</span></h3></a>
-          <a class="camp-card has-img" href="#" style="--img:url('img/camp-2.png');--ar:686/256" aria-label="지인 추천"><h3 class="display sm"><span>지인</span><span class="blue">추천</span></h3></a>
-          <a class="camp-card has-img" href="#" style="--img:url('img/camp-3.png');--ar:680/256" aria-label="주간 랭킹"><h3 class="display sm"><span>주간</span><span class="blue">랭킹</span></h3></a>
+          <a class="camp-card has-img" href="#" style="--img:url('img/camp-1.jpg');--ar:686/256" aria-label="매일 출석"><h3 class="display sm"><span>매일</span><span class="blue">출석</span></h3></a>
+          <a class="camp-card has-img" href="#" style="--img:url('img/camp-2.jpg');--ar:686/256" aria-label="지인 추천"><h3 class="display sm"><span>지인</span><span class="blue">추천</span></h3></a>
+          <a class="camp-card has-img" href="#" style="--img:url('img/camp-3.jpg');--ar:680/256" aria-label="주간 랭킹"><h3 class="display sm"><span>주간</span><span class="blue">랭킹</span></h3></a>
         </div>
       </section>
 
@@ -208,13 +227,17 @@
     </div>
 
     <!-- 브랜드 띠 -->
-    <section class="band has-img" id="band" style="--img:url('img/band.png')" aria-label="끝까지 가는 사람들의 테이블">
+    <section class="band has-img" id="band" style="--img:url('img/band.jpg')" aria-label="끝까지 가는 사람들의 테이블">
       <div class="band-mark" aria-hidden="true">H</div>
       <div class="rule white"></div>
       <p class="eyebrow white">헌터카지노</p>
       <h2 class="title">끝까지 가는<br>사람들의 테이블</h2>
       <p class="lead">빠른 입출금, 24시간 고객센터, 검증된 게임사만 모았습니다.</p>
     </section>
+
+    </div>
+    <!-- 메뉴별 화면이 그려지는 자리(pages.js) -->
+    <div class="view" id="vPage" hidden></div>
 
     <footer class="foot">
       <div class="foot-top">
@@ -239,7 +262,7 @@
 <!-- 왼쪽 그림: modal-art 의 --img 경로만 바꾸면 된다. has-img 를 빼면 글자 디자인으로 돌아간다. -->
 <div class="modal" id="modal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <div class="modal-art has-img" style="--img:url('img/login-duo.png')">
+    <div class="modal-art has-img" style="--img:url('img/login-duo.jpg')">
       <span class="age"><b>19+</b><span>책임감 있게 즐기세요<small>만 19세 미만 이용 불가</small></span></span>
       <div class="art-letter" aria-hidden="true">H</div>
       <div class="art-copy">
@@ -280,5 +303,6 @@
 
 <button class="to-top" id="toTop" aria-label="맨 위로">↑</button>
 <script src="app.js"></script>
+<script src="pages.js"></script>
 </body>
 </html>

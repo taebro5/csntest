@@ -1,6 +1,7 @@
 // 화면 폭에 맞춰 통째로 확대(1280 기준 수치 그대로 유지)
 function fit() {
-  const z = innerWidth > 900 ? Math.min(innerWidth / 1280, 1.8) : 1;
+  // 넓은 화면은 1280 기준으로 통째 확대, 휴대폰(600 이하)은 글자가 너무 작지 않게 1.12배
+  const z = innerWidth > 900 ? Math.min(innerWidth / 1280, 1.8) : innerWidth <= 600 ? 1.12 : 1;
   document.documentElement.style.zoom = z;
   document.documentElement.style.setProperty('--vh', innerHeight / z + 'px');
 }
@@ -115,12 +116,9 @@ addEventListener('pointerup', (e) => {
 });
 hero.addEventListener('dragstart', (e) => e.preventDefault());
 hero.addEventListener('mouseenter', () => clearInterval(timer));
-hero.addEventListener('mouseleave', () => { hero.style.removeProperty('--px'); hero.style.removeProperty('--py'); auto(); });
-if (!calm) hero.addEventListener('pointermove', (e) => {
-  const r = hero.getBoundingClientRect();
-  hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
-  hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
-});
+hero.addEventListener('mouseleave', auto);
+// 배너 그림을 미리 풀어 둔다 → 처음 넘어갈 때 멈칫하지 않는다
+slides.forEach((s) => { if (!s.dataset.img) return; const im = new Image(); im.src = s.dataset.img; if (im.decode) im.decode().catch(() => {}); });
 
 // 스크롤하면 줄이 아래에서 올라오며 나타남
 if (!calm && 'IntersectionObserver' in window) {
@@ -147,8 +145,8 @@ document.getElementById('scrim').onclick = () => side.classList.remove('is-open'
 const modal = document.getElementById('modal');
 // img: 탭마다 왼쪽 그림을 따로 둘 수 있다(로그인용 그림이 오면 login 쪽 경로만 바꾸면 된다)
 const COPY = {
-  login: { title: '환영합니다', sub: '아이디와 비밀번호를 입력하세요', kicker: '다시 오신 것을 환영합니다', a: '최고의', b: '테이블', img: 'img/login-duo.png' },
-  join:  { title: '회원가입', sub: '아래 정보를 입력해 가입을 신청하세요', kicker: '깔끔한 게임, 빠른 출금', a: '지금', b: '가입하기', img: 'img/login-duo.png' },
+  login: { title: '환영합니다', sub: '아이디와 비밀번호를 입력하세요', kicker: '다시 오신 것을 환영합니다', a: '최고의', b: '테이블', img: 'img/login-duo.jpg' },
+  join:  { title: '회원가입', sub: '아래 정보를 입력해 가입을 신청하세요', kicker: '깔끔한 게임, 빠른 출금', a: '지금', b: '가입하기', img: 'img/login-duo.jpg' },
 };
 const art = document.querySelector('.modal-art');
 let artNow = '';
@@ -345,3 +343,52 @@ gnb.addEventListener('click', (e) => {   // 펼침: 한 번에 하나만
   gnb.querySelectorAll('.has-sub.is-open').forEach((x) => { x.classList.remove('is-open'); x.firstElementChild.setAttribute('aria-expanded', false); });
   li.classList.toggle('is-open', open); b.setAttribute('aria-expanded', open);
 });
+// ───────── 첫 화면 팝업 ─────────
+// [이름(저장용), 그림, 아래 버튼을 눌렀을 때: 'join' 이면 회원가입 창, 주소면 이동, 없으면 닫기]
+// 한 줄을 지우면 그 팝업은 안 뜬다. "24시간 동안 보지 않기"는 이 브라우저에 시각을 적어 두고 24시간 뒤 다시 뜬다.
+const POPUPS = [
+  ['newbie', 'img/popup-1.jpg', 'join'],
+  ['maint', 'img/popup-2.jpg', '#/notice'],
+  ['levelup', 'img/popup-3.jpg', ''],
+];
+const popKey = (id) => 'hunter-pop-' + id;
+const popHidden = (id) => { try { return Date.now() - (+localStorage.getItem(popKey(id)) || 0) < 864e5; } catch (e) { return false; } };
+function showPopups(force) {
+  if (document.querySelector('.pops')) return;
+  const list = POPUPS.filter(([id]) => force || !popHidden(id));
+  if (!list.length) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'pops';
+  wrap.innerHTML = `<div class="pops-row">${list.map(([id, img, go], n) => `
+    <div class="pop" data-id="${id}" data-go="${go}" style="--n:${n}" role="dialog" aria-label="안내 팝업">
+      <span class="pop-img" style="--img:url('${img}')"></span>
+      <button class="pop-x" data-act="close" aria-label="닫기"></button><button class="pop-go" data-act="go" aria-label="확인"></button>
+      <div class="pop-bar"><button data-act="day"><i></i>24시간 동안 보지 않기</button><button data-act="close">닫기</button></div>
+    </div>`).join('')}</div>`;
+  document.body.appendChild(wrap);
+  const closeAll = () => { wrap.classList.add('is-closing'); setTimeout(() => wrap.remove(), calm ? 0 : 250); document.removeEventListener('keydown', onKey); };
+  const closeOne = (pop) => { pop.classList.add('is-out'); setTimeout(() => { pop.remove(); if (!wrap.querySelector('.pop')) closeAll(); }, calm ? 0 : 300); };
+  const onKey = (e) => { if (e.key === 'Escape') closeAll(); };
+  document.addEventListener('keydown', onKey);
+  wrap.addEventListener('click', (e) => {
+    if (e.target === wrap || e.target.classList.contains('pops-row')) return closeAll();   // 바깥을 누르면 전부 닫힘
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const pop = b.closest('.pop'), act = b.dataset.act, go = pop.dataset.go;
+    if (act === 'day') { try { localStorage.setItem(popKey(pop.dataset.id), Date.now()); } catch (err) {} }
+    if (act === 'go' && go) { closeAll(); if (go === 'join' || go === 'login') openModal(go); else location.hash = go; return; }
+    closeOne(pop);
+  });
+}
+// 홈 화면으로 들어왔을 때만 띄운다(로그인 창이나 다른 메뉴 화면으로 바로 들어온 경우는 제외)
+if (!location.hash || location.hash === '#/') setTimeout(showPopups, calm ? 0 : 1800);   // 접속 모션이 끝난 뒤에 띄운다
+// 하단의 "이벤트 팝업 다시 보기": 보지 않기 기록을 지우고 다시 띄운다(시안 확인용)
+const footLinks = document.querySelector('.foot-bottom p:last-child');
+if (footLinks) {
+  footLinks.insertAdjacentHTML('beforeend', '<button class="pop-again" id="popAgain">이벤트 팝업 다시 보기</button>');
+  document.getElementById('popAgain').onclick = () => { POPUPS.forEach(([id]) => { try { localStorage.removeItem(popKey(id)); } catch (e) {} }); showPopups(true); };
+}
+// 모바일: 사이드바 안의 접기 버튼으로 닫기
+document.querySelector('.collapse').onclick = () => side.classList.remove('is-open');
+// 접속 모션: 끝난 뒤 화면에서 치운다(모션 자체는 CSS 만으로 돌아가고 스스로 사라진다)
+const introEl = document.getElementById('introScreen');
+if (introEl) setTimeout(() => introEl.remove(), calm ? 0 : 2100);
